@@ -1,0 +1,110 @@
+/* Four more color palettes. Each theme has a light block and a dark
+   block that follows it. Pond mist stays in styles.css. */
+
+:root[data-theme="sand"] {
+  --paper: #f3ede3;
+  --sheet: #fdfaf5;
+  --ink: #2e2720;
+  --ink-2: #62574b;
+  --rule: #e4dbcd;
+  --edge: #857868;
+  --accent: #9a4a2a;
+  --clean: #3c6b2f;
+  --struggled: #81560f;
+  --failed: #a63a33;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="sand"] {
+    --paper: #1c1814;
+    --sheet: #26201b;
+    --ink: #efe7dc;
+    --ink-2: #b8ab9b;
+    --rule: #3a322a;
+    --edge: #9a8d7c;
+    --accent: #e59a72;
+    --clean: #9ccb84;
+    --struggled: #e3b566;
+    --failed: #ef9488;
+  }
+}
+
+:root[data-theme="dusk"] {
+  --paper: #eceaf4;
+  --sheet: #fbfaff;
+  --ink: #24223a;
+  --ink-2: #57546f;
+  --rule: #dcd9ea;
+  --edge: #77748f;
+  --accent: #4b47a0;
+  --clean: #2b6a4d;
+  --struggled: #7d5614;
+  --failed: #993a4a;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="dusk"] {
+    --paper: #16151f;
+    --sheet: #1f1d2b;
+    --ink: #e8e6f3;
+    --ink-2: #aeabc4;
+    --rule: #322f44;
+    --edge: #8c88a0;
+    --accent: #a9a6ef;
+    --clean: #7cc79f;
+    --struggled: #e1b366;
+    --failed: #ef93a1;
+  }
+}
+
+:root[data-theme="graphite"] {
+  --paper: #eceded;
+  --sheet: #fcfcfc;
+  --ink: #222426;
+  --ink-2: #575b60;
+  --rule: #dcdee0;
+  --edge: #767a80;
+  --accent: #2f5f9e;
+  --clean: #2a6a45;
+  --struggled: #7d5612;
+  --failed: #a53d3a;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="graphite"] {
+    --paper: #151617;
+    --sheet: #1e2022;
+    --ink: #e8e9ea;
+    --ink-2: #abafb4;
+    --rule: #313437;
+    --edge: #84888d;
+    --accent: #8db4ec;
+    --clean: #7cc89a;
+    --struggled: #e0b164;
+    --failed: #ec918b;
+  }
+}
+
+:root[data-theme="rose"] {
+  --paper: #f4eaee;
+  --sheet: #fffafc;
+  --ink: #34222b;
+  --ink-2: #6b5560;
+  --rule: #e8d8df;
+  --edge: #8a7380;
+  --accent: #8e3563;
+  --clean: #2f6a48;
+  --struggled: #7f5513;
+  --failed: #a53a36;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="rose"] {
+    --paper: #1d1519;
+    --sheet: #281e23;
+    --ink: #f1e6eb;
+    --ink-2: #bfa9b4;
+    --rule: #3d2e35;
+    --edge: #a08995;
+    --accent: #eb97c2;
+    --clean: #82c79e;
+    --struggled: #e2b264;
+    --failed: #f0938a;
+  }
+}

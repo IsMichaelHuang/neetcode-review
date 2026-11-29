@@ -6,6 +6,12 @@ export const LADDER = [1, 3, 7, 14, 30, 60]
 export const DEFAULT_TARGET = 4
 export const MIN_TARGET = 1
 export const MAX_TARGET = 10
+export const THEMES = Object.freeze([
+  ["mist", "Pond mist"], ["sand", "Sand"], ["dusk", "Dusk"],
+  ["graphite", "Graphite"], ["rose", "Rose"],
+])
+export const DEFAULT_THEME = "mist"
+export const THEME_KEY = "neetcode-review:theme"
 export const RATINGS = Object.freeze(["clean", "struggled", "failed"])
 export const DIFFICULTY_ORDER = ["Medium", "Hard", "Easy"]
 export const LEVEL_ORDER = ["Easy", "Medium", "Hard"]

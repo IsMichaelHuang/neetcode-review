@@ -37,7 +37,7 @@ after `#` selects the page:
   A rating does not move a problem in the list.
 - `#/topics` shows the counts for each topic.
 - `#/problems` shows the table of all problems, with two filters.
-- `#/settings` holds the daily target, Export, and Import.
+- `#/settings` holds the daily target, the theme, Export, and Import.
 
 A change of page does not load the site again. A rating that the
 browser did not save stays on screen.
@@ -62,6 +62,12 @@ each window width, and the rules for controls.
 Each topic has a code letter. The letters follow the alphabetical
 order of the topics, so a new topic shifts the letters of the topics
 after it.
+
+The Theme menu on the Settings page picks one of five color themes:
+Pond mist (the default), Sand, Dusk, Graphite, and Rose. Each theme has
+a light and a dark form, and the system setting picks one. The browser
+keeps the choice. The export file does not hold it. Under forced
+colors, the system colors replace every theme.
 
 Each rating has a color dot and its word. The word is always there, so
 the color is never the only sign.

@@ -2,21 +2,40 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { readCss } from "./helpers.js"
+import { THEMES } from "../src/config.js"
 
-const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8")
-  .replace(/\/\*[\s\S]*?\*\//g, "")
+const file = (f) => {
+  try {
+    const url = new URL(`../${f}`, import.meta.url)
+    return readFileSync(url, "utf8").replace(/\/\*[\s\S]*?\*\//g, "")
+  } catch {
+    return ""
+  }
+}
+const css = file("styles.css")
+const themeCss = file("themes.css")
 const NAMES = [
   "paper", "sheet", "ink", "ink-2", "rule",
   "edge", "accent", "clean", "struggled", "failed",
 ]
+const IDS = THEMES.map(([id]) => id)
+const OTHERS = IDS.filter((id) => id !== "mist")
+const DARK = "@media\\s*\\(prefers-color-scheme:\\s*dark\\)\\s*\\{\\s*"
+const MEDIA = /@media[^{]*\{(?:[^{}]*\{[^}]*\})*[^{}]*\}/g
+const sel = (id) => `:root\\[data-theme="${id}"\\]\\s*\\{([^}]*)\\}`
+// The guards strip every token block, plain or themed.
+const BLOCK = /:root(\[data-theme="[a-z]+"\])?\s*\{[^}]*\}/g
 
-// The light block is the first ":root {". The dark block is inside
-// the prefers-color-scheme media query.
-const blocks = () => {
-  const light = css.match(/:root\s*\{([^}]*)\}/)
-  const dark = css.match(
-    /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([^}]*)\}/,
-  )
+// Pond mist: the first ":root {" is light. The dark block is inside
+// the media query. Other themes: the same, with a data-theme selector.
+const blocks = (id) => {
+  if (id === "mist") {
+    const light = css.match(/:root\s*\{([^}]*)\}/)
+    const dark = css.match(new RegExp(DARK + ":root\\s*\\{([^}]*)\\}"))
+    return { light: light?.[1], dark: dark?.[1] }
+  }
+  const light = themeCss.replace(MEDIA, "").match(new RegExp(sel(id)))
+  const dark = themeCss.match(new RegExp(DARK + sel(id)))
   return { light: light?.[1], dark: dark?.[1] }
 }
 
@@ -28,8 +47,8 @@ const read = (body) => {
   return out
 }
 
-const tokens = () => {
-  const b = blocks()
+const tokens = (id) => {
+  const b = blocks(id)
   return { light: read(b.light), dark: read(b.dark) }
 }
 
@@ -53,16 +72,53 @@ const ratio = (a, b) => {
 const mix = (c, paper, p) => c.map((v, i) => v * p + paper[i] * (1 - p))
 
 const SCHEMES = ["light", "dark"]
+// Runs fn for every theme and scheme. The label names both.
 const each = (fn) => {
-  const t = tokens()
-  for (const s of SCHEMES) fn(s, t[s], (n) => channels(t[s][n]))
+  for (const id of IDS) {
+    const t = tokens(id)
+    for (const s of SCHEMES) {
+      fn(`${id} ${s}`, t[s], (n) => channels(t[s][n] ?? "000000"))
+    }
+  }
 }
 
-test("both token blocks hold all ten tokens as six-digit hex", () => {
-  const t = tokens()
-  for (const s of SCHEMES) {
-    for (const n of NAMES) assert.ok(t[s][n], `${s} block lacks --${n}`)
+test("every theme has both blocks with ten tokens as six-digit hex", () => {
+  for (const id of IDS) {
+    const t = tokens(id)
+    for (const s of SCHEMES) {
+      for (const n of NAMES) assert.ok(t[s][n], `${id} ${s} lacks --${n}`)
+    }
   }
+})
+
+test("every theme id is lowercase letters", () => {
+  for (const id of IDS) assert.match(id, /^[a-z]+$/)
+  assert.ok(IDS.includes("mist"))
+})
+
+test("a new theme has a light block, then a dark media block", () => {
+  assert.ok(OTHERS.length > 0)
+  for (const id of OTHERS) {
+    const light = themeCss.replace(MEDIA, "").match(new RegExp(sel(id)))
+    assert.ok(light, `${id} has no light block outside @media`)
+    const dark = themeCss.search(new RegExp(DARK + sel(id)))
+    assert.ok(dark >= 0, `${id} has no dark block in @media`)
+    const at = themeCss.indexOf(`:root[data-theme="${id}"]`)
+    assert.ok(at < dark, `${id} dark block comes before the light block`)
+  }
+})
+
+test("every :root in a media block of themes.css has a data-theme", () => {
+  const media = themeCss.match(MEDIA) ?? []
+  assert.ok(media.length > 0, "no media block in themes.css")
+  for (const m of media) {
+    assert.ok(!/:root(?!\[data-theme="[a-z]+"\])/.test(m), "a bare :root")
+  }
+})
+
+test("themes.css has no theme block that THEMES lacks", () => {
+  const found = [...themeCss.matchAll(/:root\[data-theme="([a-z]+)"\]/g)]
+  for (const [, id] of found) assert.ok(OTHERS.includes(id), `${id} unknown`)
 })
 
 const PAIRS = []
@@ -114,15 +170,15 @@ for (const [fg, bg] of [
   })
 }
 
-test("no hex color or rgb() appears outside the two token blocks", () => {
-  const rest = readCss().replace(/:root\s*\{[^}]*\}/g, "")
+test("no hex color or rgb() appears outside the token blocks", () => {
+  const rest = readCss().replace(BLOCK, "")
   assert.ok(!/#[0-9a-f]{3,8}\b/i.test(rest), "a hex color is outside")
   assert.ok(!/rgba?\(/i.test(rest), "an rgb() is outside")
   assert.ok(css.length > 0)
 })
 
 test("no hsl, hwb, lab, lch, oklab, oklch, or color() outside tokens", () => {
-  const rest = readCss().replace(/:root\s*\{[^}]*\}/g, "")
+  const rest = readCss().replace(BLOCK, "")
   const re = /(?<![\w-])(hsla?|hwb|lab|lch|oklab|oklch|color)\(/i
   assert.ok(!re.test(rest), "a banned color function is outside")
   assert.ok(/color-mix\(/.test(rest), "color-mix must stay allowed")
@@ -142,7 +198,7 @@ test("the tokens have the values of the design file", () => {
     want.dark[m[1]] = m[3].toLowerCase()
   }
   assert.equal(Object.keys(want.light).length, 10)
-  const have = tokens()
+  const have = tokens("mist")
   for (const s of SCHEMES) {
     for (const n of NAMES) {
       assert.equal(have[s][n]?.toLowerCase(), want[s][n], `${s} --${n}`)

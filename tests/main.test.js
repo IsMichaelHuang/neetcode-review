@@ -9,7 +9,7 @@ import {
   fakeStorage,
   loadJson,
 } from "./helpers.js"
-import { EXPORTED_KEY } from "../src/config.js"
+import { EXPORTED_KEY, THEME_KEY } from "../src/config.js"
 import { saveState } from "../src/store.js"
 import { createApp } from "../src/app.js"
 
@@ -329,4 +329,26 @@ test("an Export that throws marks nothing and asks nothing", async () => {
   assert.throws(() => fire(byId("export"), "click"))
   assert.equal(storage.getItem(EXPORTED_KEY), null)
   assert.equal(nav.calls, 0)
+})
+
+test("a saved theme is on the first paint, while the tree loads", () => {
+  const doc = fakeDocument()
+  const storage = fakeStorage()
+  storage.setItem(THEME_KEY, "dusk")
+  const hang = (url) => (url === treeUrl() ? new Promise(() => {}) : base(url))
+  const base = fakeFetch(routes()).fetchFn
+  start({ document: doc, fetchFn: hang, storage, now, confirmFn: () => true })
+  return new Promise((r) => setTimeout(r, 0)).then(() =>
+    assert.equal(doc.documentElement.getAttribute("data-theme"), "dusk"),
+  )
+})
+
+test("a theme change sets data-theme and saves it", async () => {
+  const { doc, byId, storage } = await bootNav(undefined, "#/settings")
+  assert.equal(doc.documentElement.getAttribute("data-theme"), "mist")
+  const sel = byId("theme")
+  sel.value = "sand"
+  fire(sel, "change")
+  assert.equal(doc.documentElement.getAttribute("data-theme"), "sand")
+  assert.equal(storage.getItem(THEME_KEY), "sand")
 })

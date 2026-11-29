@@ -9,11 +9,14 @@ import {
   saveState,
   loadExported,
   saveExported,
+  loadTheme,
+  saveTheme,
 } from "../src/store.js"
 import {
   STORAGE_KEY,
   BAD_KEY,
   EXPORTED_KEY,
+  THEME_KEY,
   NOTICES,
   MAX_IMPORT_CHARS,
 } from "../src/config.js"
@@ -245,4 +248,29 @@ test("saveExported refuses a date that is not real", () => {
   const s = fakeStorage()
   assert.equal(saveExported(s, "2026-13-01"), false)
   assert.equal(s.getItem(EXPORTED_KEY), null)
+})
+
+test("loadTheme gives null for a missing or unknown value", () => {
+  const s = fakeStorage()
+  assert.equal(loadTheme(s), null)
+  s.setItem(THEME_KEY, "neon")
+  assert.equal(loadTheme(s), null)
+})
+
+test("loadTheme gives null when the read throws", () => {
+  assert.equal(loadTheme(fakeStorage({ failReads: true })), null)
+})
+
+test("saveTheme writes a known id under THEME_KEY and loads back", () => {
+  const s = fakeStorage()
+  assert.equal(saveTheme(s, "dusk"), true)
+  assert.equal(s.getItem(THEME_KEY), "dusk")
+  assert.equal(loadTheme(s), "dusk")
+})
+
+test("saveTheme refuses an unknown id and a failed write", () => {
+  const s = fakeStorage()
+  assert.equal(saveTheme(s, "neon"), false)
+  assert.equal(s.getItem(THEME_KEY), null)
+  assert.equal(saveTheme(fakeStorage({ failWrites: true }), "sand"), false)
 })

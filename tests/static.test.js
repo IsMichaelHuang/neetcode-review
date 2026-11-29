@@ -65,13 +65,26 @@ test("index.html loads src/main.js as a module", () => {
   assert.match(html, /<script type="module" src="src\/main\.js"><\/script>/)
 })
 
+test("index.html loads theme.js as a classic script before the CSS", () => {
+  const tag = '<script src="src/theme.js"></script>'
+  assert.ok(html.includes(tag))
+  assert.ok(html.indexOf(tag) < html.indexOf('<link rel="stylesheet"'))
+})
+
 test("styles.css has no data URL", () => {
   assert.ok(!read("styles.css").includes("url(data:"))
 })
 
-test("index.html links styles.css and then lists.css", () => {
+test("index.html links styles.css, themes.css, then lists.css", () => {
   const links = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)]
-  assert.deepEqual(links.map((m) => m[1]), ["styles.css", "lists.css"])
+  assert.deepEqual(
+    links.map((m) => m[1]),
+    ["styles.css", "themes.css", "lists.css"],
+  )
+})
+
+test("themes.css has no url(", () => {
+  assert.ok(!read("themes.css").includes("url("))
 })
 
 test("lists.css has no :root block, no hex color, and no url(", () => {

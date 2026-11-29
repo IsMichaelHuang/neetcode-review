@@ -146,9 +146,9 @@ Key Characteristics:
 
 ## Colors
 
-The palette is a mist ground, a sheet, two inks, two line tones, one
-accent, and three rating colors. Ten tokens exist in each scheme. A test
-in `tests/contrast.test.js` checks the contrast in both schemes.
+Ten tokens exist in each scheme: a ground, a sheet, two inks, two line
+tones, one accent, and three rating colors. `themes.css` holds four more
+themes. `tests/contrast.test.js` checks every theme in both schemes.
 
 ### Primary
 - Pond Accent (#2c6769, dark #7fc0bf): the name in the header, the number
@@ -176,8 +176,8 @@ in `tests/contrast.test.js` checks the contrast in both schemes.
   thumb.
 
 ### Named Rules
-The Hex Home Rule. A hex color appears only in the two `:root` blocks.
-Every other rule uses `var(...)` or `color-mix(...)`.
+The Hex Home Rule. A hex color appears only in a `:root` block of
+`styles.css` or `themes.css`. Others use `var(...)` or `color-mix(...)`.
 
 The Word First Rule. Color is a second signal. A dot always has its word
 next to it.

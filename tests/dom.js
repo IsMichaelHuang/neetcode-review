@@ -69,6 +69,7 @@ export const fakeDocument = () => {
       return find(doc.body, (n) => n.attrs?.id === id)[0] ?? null
     },
   }
+  doc.documentElement = doc.createElement("html")
   doc.body = doc.createElement("body")
   const app = doc.createElement("main")
   app.setAttribute("id", "app")

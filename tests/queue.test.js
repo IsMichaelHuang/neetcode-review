@@ -121,6 +121,69 @@ test("done is sorted by id", () => {
   assert.deepEqual(ids(build(list, ratings).done), ["a", "b"])
 })
 
+test("AC1: rating row 2 keeps the queue order of new problems", () => {
+  const list = newOnes(4)
+  assert.deepEqual(ids(build(list).queue), ["n0", "n1", "n2", "n3"])
+  const r = build(list, { n1: [entry(today, "clean")] })
+  assert.deepEqual(ids(r.queue), ["n0", "n1", "n2", "n3"])
+})
+
+test("AC2, AC3: rating due and new problems keeps the queue order", () => {
+  const list = [problem("d0", "D"), problem("d1", "D"), ...newOnes(2)]
+  const old = {
+    d0: [entry("2026-11-12", "failed")],
+    d1: [entry("2026-11-10", "failed")],
+  }
+  assert.deepEqual(ids(build(list, old).queue), ["d1", "d0", "n0", "n1"])
+  const ratings = {
+    d0: [...old.d0, entry(today, "failed")],
+    d1: old.d1,
+    n1: [entry(today, "clean")],
+  }
+  const r = build(list, ratings)
+  assert.deepEqual(ids(r.queue), ["d1", "d0", "n0", "n1"])
+  assert.deepEqual(ids(r.done), ["d0", "n1"])
+  assert.deepEqual(ids(r.open), ["d1", "n0"])
+  assert.equal(r.waiting, 0)
+})
+
+test("a second rating on the same day keeps the row", () => {
+  const twice = [entry(today, "clean"), entry(today, "failed")]
+  const r = build(newOnes(4), { n1: twice })
+  assert.deepEqual(ids(r.queue), ["n0", "n1", "n2", "n3"])
+})
+
+test("an entry dated after today does not change the key", () => {
+  const ratings = { n1: [entry(today, "clean"), entry("2026-11-25", "clean")] }
+  const r = build(newOnes(4), ratings)
+  assert.deepEqual(ids(r.queue), ["n0", "n1", "n2", "n3"])
+})
+
+test("with a low target the queue is the done problems in day order", () => {
+  const list = [problem("z0", "A"), problem("a0", "B")]
+  const ratings = failedOn(list, today)
+  const r = build(list, ratings, 1)
+  assert.deepEqual(ids(r.done), ["a0", "z0"])
+  assert.deepEqual(r.open, [])
+  assert.deepEqual(ids(r.queue), ["z0", "a0"])
+})
+
+test("a rated problem that was not due sorts by its old due date", () => {
+  const list = [
+    problem("d0", "D"),
+    problem("d1", "D"),
+    problem("p", "P"),
+    problem("n0", "N"),
+  ]
+  const ratings = {
+    d0: [entry("2026-11-10", "failed")],
+    d1: [entry("2026-11-14", "failed")],
+    p: [entry("2026-11-17", "clean"), entry(today, "clean")],
+  }
+  const r = build(list, ratings)
+  assert.deepEqual(ids(r.queue), ["d0", "d1", "p", "n0"])
+})
+
 test("rating a problem today keeps the order of the new problems", () => {
   const list = [
     problem("a1", "A"),

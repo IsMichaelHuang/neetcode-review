@@ -40,6 +40,22 @@ const rank = (p) => {
 }
 export const byLevel = (list) => [...list].sort((a, b) => rank(a) - rank(b))
 
+// The order at the start of the day: only entries before today count.
+// A problem with none is new and follows in startOrder order.
+const dayOrder = (picked, problems, ratings, today) => {
+  const start = new Map(startOrder(problems).map((p, i) => [p.id, i]))
+  const keyed = picked.map((problem) => {
+    const past = historyOf(ratings, problem.id).filter((e) => e.date < today)
+    return { problem, date: replay(past).due, i: start.get(problem.id) }
+  })
+  const isNew = (x) => (x.date === null ? 1 : 0)
+  const old = (a, b) => cmp(a.date, b.date) || cmp(a.problem.id, b.problem.id)
+  keyed.sort(
+    (a, b) => isNew(a) - isNew(b) || (isNew(a) ? a.i - b.i : old(a, b)),
+  )
+  return keyed.map(({ problem }) => problem)
+}
+
 export const buildToday = ({ problems, ratings, target, today }) => {
   const done = []
   const due = []
@@ -62,7 +78,8 @@ export const buildToday = ({ problems, ratings, target, today }) => {
     if (open.length >= slots) break
     open.push(problem)
   }
-  return { done, open, waiting: Math.max(0, due.length - slots) }
+  const queue = dayOrder([...done, ...open], problems, ratings, today)
+  return { done, open, queue, waiting: Math.max(0, due.length - slots) }
 }
 
 export const topicSummary = (problems, ratings) => {

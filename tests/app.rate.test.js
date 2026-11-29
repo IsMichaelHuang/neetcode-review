@@ -291,9 +291,9 @@ test("today shows Easy, Medium, Hard and picks the same problems", async () => {
   const v = app.view()
   assert.deepEqual(v.queue.map((r) => r.id), [
     "balanced-binary-tree",
-    "add-two-numbers",
     "anagram-groups",
     "coin-change",
+    "add-two-numbers",
     "find-median-in-a-data-stream",
   ])
   const { done, open } = buildToday({
@@ -304,6 +304,13 @@ test("today shows Easy, Medium, Hard and picks the same problems", async () => {
   })
   const picked = [...done, ...open].map((p) => p.id)
   assert.deepEqual(v.queue.map((r) => r.id).sort(), picked.sort())
+})
+
+test("a rating does not move a row of the view queue", async () => {
+  const { app } = await setup()
+  const before = app.view().queue.map((r) => r.id)
+  app.rate(before[1], "clean")
+  assert.deepEqual(app.view().queue.map((r) => r.id), before)
 })
 
 test("the queue rows keep their kind and overdue days", async () => {

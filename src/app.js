@@ -103,13 +103,12 @@ export const createApp = ({ fetchFn, storage, now, known }) => {
   const view = () => {
     const date = now()
     const today = localDate(date)
-    const { done, open, waiting } = buildToday({
+    const { done, queue, waiting } = buildToday({
       problems,
       ratings: state.ratings,
       target: state.target,
       today,
     })
-    const queue = byLevel([...done, ...open])
     const all = [...problems].sort(
       (a, b) => cmp(a.title, b.title) || cmp(a.id, b.id),
     )
@@ -125,7 +124,7 @@ export const createApp = ({ fetchFn, storage, now, known }) => {
       notices: [...new Set(notices.filter(Boolean))],
       backupDue: backupDue(today),
       importError,
-      queue: queue.map((p) => rowFor(p, today)),
+      queue: byLevel(queue).map((p) => rowFor(p, today)),
       topics: topicSummary(problems, state.ratings),
       table: rows.filter(([r, p]) => matches(r, p)).map(([r]) => r),
       filters: { ...filters },

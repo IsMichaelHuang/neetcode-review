@@ -13,6 +13,11 @@ const HINTS = {
     "target-hint",
     "The number of problems on the Today page, from 1 to 10.",
   ],
+  theme: [
+    "theme-hint",
+    "The colors of the page. Each theme has a light and a dark form, " +
+      "and the system setting picks one.",
+  ],
   export: ["export-hint", "Download your ratings as a file."],
   import: [
     "import-hint",
@@ -20,7 +25,7 @@ const HINTS = {
   ],
 }
 
-test("section.settings has a heading and three settings", () => {
+test("section.settings has a heading and four settings", () => {
   const doc = draw(view())
   const sec = byClass(doc.app, "settings")
   assert.equal(sec.length, 1)
@@ -29,7 +34,7 @@ test("section.settings has a heading and three settings", () => {
   const head = byId(doc, "settings-h")
   assert.equal(head.tag, "h2")
   assert.equal(head.textContent, "Settings")
-  assert.equal(byClass(sec[0], "setting").length, 3)
+  assert.equal(byClass(sec[0], "setting").length, 4)
 })
 
 test("each control sits in Settings with its own exact hint", () => {
@@ -110,4 +115,32 @@ test("a file chosen for import passes its text to onImport", async () => {
   await fire(input, "change", { target: { files } })
   await later()
   assert.deepEqual(log, [["onImport", '{"a":1}']])
+})
+
+test("the Theme select has five options, in order, and the value", () => {
+  const doc = draw(view({ theme: "dusk" }))
+  const sel = byId(doc, "theme")
+  assert.equal(sel.tag, "select")
+  assert.deepEqual(
+    sel.children.map((o) => [o.value, o.textContent]),
+    [
+      ["mist", "Pond mist"],
+      ["sand", "Sand"],
+      ["dusk", "Dusk"],
+      ["graphite", "Graphite"],
+      ["rose", "Rose"],
+    ],
+  )
+  assert.equal(sel.value, "dusk")
+  const label = find(doc.app, (n) => n.attrs.for === "theme")
+  assert.equal(label[0].textContent, "Theme")
+})
+
+test("a change of the Theme select calls onTheme with the id", () => {
+  const log = []
+  const doc = draw(view(), log)
+  const sel = byId(doc, "theme")
+  sel.value = "rose"
+  fire(sel, "change")
+  assert.deepEqual(log, [["onTheme", "rose"]])
 })

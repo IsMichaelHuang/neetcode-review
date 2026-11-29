@@ -6,6 +6,8 @@ import {
   ID_PATTERN,
   STORAGE_KEY,
   EXPORTED_KEY,
+  THEME_KEY,
+  THEMES,
   BAD_KEY,
   MAX_IMPORT_CHARS,
   NOTICES,
@@ -112,6 +114,28 @@ export const saveExported = (storage, date) => {
   if (!isRealDate(date)) return false
   try {
     storage.setItem(EXPORTED_KEY, date)
+    return true
+  } catch {
+    return false
+  }
+}
+
+const isTheme = (id) => THEMES.some(([known]) => known === id)
+
+// The saved theme id, or null. A bad or unreadable value is null.
+export const loadTheme = (storage) => {
+  try {
+    const id = storage.getItem(THEME_KEY)
+    return isTheme(id) ? id : null
+  } catch {
+    return null
+  }
+}
+
+export const saveTheme = (storage, id) => {
+  if (!isTheme(id)) return false
+  try {
+    storage.setItem(THEME_KEY, id)
     return true
   } catch {
     return false

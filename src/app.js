@@ -1,5 +1,12 @@
 // The controller. It joins the data modules and returns plain objects.
-import { MIN_TARGET, MAX_TARGET, BACKUP_DAYS, NOTICES } from "./config.js"
+import {
+  MIN_TARGET,
+  MAX_TARGET,
+  BACKUP_DAYS,
+  NOTICES,
+  DEFAULT_THEME,
+  THEMES,
+} from "./config.js"
 import { parseTree, mergeCatalog } from "./catalog.js"
 import { localDate, formatDay, daysBetween } from "./dates.js"
 import { replay, rate as rateHistory, isWeak } from "./schedule.js"
@@ -10,6 +17,8 @@ import {
   saveState,
   loadExported,
   saveExported,
+  loadTheme,
+  saveTheme,
   importText as parseImport,
   exportText as stringify,
 } from "./store.js"
@@ -27,6 +36,8 @@ export const createApp = ({ fetchFn, storage, now, known }) => {
   let importError = null
   // The date of the last export, or null. It never goes back in time.
   let exported = null
+  // Load it here, so the first paint has it before init ends.
+  let theme = loadTheme(storage) ?? DEFAULT_THEME
   let problems = mergeCatalog(null, known)
   let filters = { topic: "all", status: "all" }
   const solutions = new Map()
@@ -36,6 +47,8 @@ export const createApp = ({ fetchFn, storage, now, known }) => {
   const refresh = () => {
     const stored = loadExported(storage)
     if (stored && (!exported || stored > exported)) exported = stored
+    // A failed read gives null, so it never undoes a pick.
+    theme = loadTheme(storage) ?? theme
     if (unsaved && !readFailed) return
     const r = loadState(storage)
     readFailed = r.notice === NOTICES.cannotSave
@@ -119,6 +132,7 @@ export const createApp = ({ fetchFn, storage, now, known }) => {
       today,
       todayLabel: formatDay(today),
       target: state.target,
+      theme,
       doneCount: done.length,
       waiting,
       notices: [...new Set(notices.filter(Boolean))],
@@ -183,6 +197,11 @@ export const createApp = ({ fetchFn, storage, now, known }) => {
       if (!Number.isFinite(n)) return
       const target = Math.min(MAX_TARGET, Math.max(MIN_TARGET, Math.round(n)))
       change((s) => ({ ...s, target }))
+    },
+    setTheme(id) {
+      if (!THEMES.some(([known]) => known === id)) return
+      theme = id
+      saveTheme(storage, id)
     },
     setFilter({ topic, status }) {
       filters = {

@@ -48,6 +48,7 @@ export const start = async ({
     const moved = shown !== null && page !== shown
     const id = moved ? `${page}-h` : document.activeElement?.id
     shown = page
+    document.documentElement?.setAttribute("data-theme", app.view().theme)
     render(root, app.view(), handlers, page)
     document.title = titleOf(page)
     if (moved) win.scrollTo(0, 0)
@@ -71,6 +72,7 @@ export const start = async ({
     onReveal: async (id) => (await app.reveal(id), paint()),
     // Paint after the focus move ends, so focus lands on the new node.
     onTarget: (n) => (app.setTarget(n), setTimeout(paint, 0)),
+    onTheme: (id) => (app.setTheme(id), paint()),
     onFilter: (f) => (app.setFilter(f), paint()),
     onExport: () => {
       download(document, app.exportText())

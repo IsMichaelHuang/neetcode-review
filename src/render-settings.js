@@ -1,6 +1,6 @@
 // The Settings section: the daily target, Export, and Import.
-import { h, labelled } from "./h.js"
-import { MIN_TARGET, MAX_TARGET } from "./config.js"
+import { h, labelled, select } from "./h.js"
+import { MIN_TARGET, MAX_TARGET, THEMES } from "./config.js"
 
 const hint = (doc, id, words) => h(doc, "p", { cls: "hint", id, text: words })
 
@@ -17,6 +17,13 @@ const targetControl = (doc, view, on) => {
     on.onTarget(e.target.value === "" ? NaN : Number(e.target.value)),
   )
   return target
+}
+
+const themeControl = (doc, view, on) => {
+  const theme = select(doc, "theme", THEMES, view.theme)
+  theme.setAttribute("aria-describedby", "theme-hint")
+  theme.addEventListener("change", (e) => on.onTheme(e.target.value))
+  return theme
 }
 
 const exportControl = (doc, on) => {
@@ -63,6 +70,15 @@ export const settingsSection = (doc, view, on) =>
         "target-hint",
         `The number of problems on the Today page, from ${MIN_TARGET} ` +
           `to ${MAX_TARGET}.`,
+      ),
+    ]),
+    h(doc, "div", { cls: "setting" }, [
+      labelled(doc, "theme", "Theme", themeControl(doc, view, on)),
+      hint(
+        doc,
+        "theme-hint",
+        "The colors of the page. Each theme has a light and a dark " +
+          "form, and the system setting picks one.",
       ),
     ]),
     h(doc, "div", { cls: "setting" }, [

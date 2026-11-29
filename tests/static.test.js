@@ -65,6 +65,12 @@ test("index.html loads src/main.js as a module", () => {
   assert.match(html, /<script type="module" src="src\/main\.js"><\/script>/)
 })
 
+test("index.html loads theme.js as a classic script before the CSS", () => {
+  const tag = '<script src="src/theme.js"></script>'
+  assert.ok(html.includes(tag))
+  assert.ok(html.indexOf(tag) < html.indexOf('<link rel="stylesheet"'))
+})
+
 test("styles.css has no data URL", () => {
   assert.ok(!read("styles.css").includes("url(data:"))
 })

@@ -48,9 +48,10 @@ const dayOrder = (picked, problems, ratings, today) => {
     const past = historyOf(ratings, problem.id).filter((e) => e.date < today)
     return { problem, date: replay(past).due, i: start.get(problem.id) }
   })
+  const isNew = (x) => (x.date === null ? 1 : 0)
   const old = (a, b) => cmp(a.date, b.date) || cmp(a.problem.id, b.problem.id)
-  keyed.sort((a, b) =>
-    a.date && b.date ? old(a, b) : a.date ? -1 : b.date ? 1 : a.i - b.i,
+  keyed.sort(
+    (a, b) => isNew(a) - isNew(b) || (isNew(a) ? a.i - b.i : old(a, b)),
   )
   return keyed.map(({ problem }) => problem)
 }

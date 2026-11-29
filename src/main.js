@@ -48,8 +48,9 @@ export const start = async ({
     const moved = shown !== null && page !== shown
     const id = moved ? `${page}-h` : document.activeElement?.id
     shown = page
-    document.documentElement?.setAttribute("data-theme", app.view().theme)
-    render(root, app.view(), handlers, page)
+    const view = app.view()
+    document.documentElement?.setAttribute("data-theme", view.theme)
+    render(root, view, handlers, page)
     document.title = titleOf(page)
     if (moved) win.scrollTo(0, 0)
     if (id) document.getElementById(id)?.focus?.()

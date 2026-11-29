@@ -208,4 +208,21 @@ limits). All findings are taken:
 
 ## Four questions
 
-Answered in `docs/plans/themes.md` after the build.
+1. Regressions. None found. A user with no saved theme gets Pond mist,
+   so the page looks the same. The export file and `validate` do not
+   change. Settings now has four settings, and `index.html` loads one
+   more style sheet and one more script. The tests for both changed on
+   purpose. `paint` built the view twice after the build. It now builds
+   it once.
+2. Security. None found. The only new input is the saved theme value.
+   `theme.js` accepts only `/^[a-z]+$/` and sets it with
+   `setAttribute`. `app.js` accepts only an id in `THEMES`. The
+   content security policy does not change, and no inline script
+   exists.
+3. Efficiency. None found. `themes.css` is about 2 KB, and `theme.js`
+   is 9 lines from the same site. One file for all themes is the
+   smallest shape that keeps `styles.css` under 400 lines.
+4. More tests. None needed. The repository has no browser test runner,
+   so the cascade was checked in the browser pane: each theme in light
+   and dark, and a reload that keeps the choice. The unit tests cover
+   the rest of the criteria.

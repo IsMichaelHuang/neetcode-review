@@ -69,9 +69,16 @@ test("styles.css has no data URL", () => {
   assert.ok(!read("styles.css").includes("url(data:"))
 })
 
-test("index.html links styles.css and then lists.css", () => {
+test("index.html links styles.css, themes.css, then lists.css", () => {
   const links = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)]
-  assert.deepEqual(links.map((m) => m[1]), ["styles.css", "lists.css"])
+  assert.deepEqual(
+    links.map((m) => m[1]),
+    ["styles.css", "themes.css", "lists.css"],
+  )
+})
+
+test("themes.css has no url(", () => {
+  assert.ok(!read("themes.css").includes("url("))
 })
 
 test("lists.css has no :root block, no hex color, and no url(", () => {

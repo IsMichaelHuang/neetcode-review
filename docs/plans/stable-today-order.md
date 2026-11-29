@@ -130,3 +130,30 @@ names it. The red step adds a stub `queue`, so the new tests fail on
 the order. The goal now excludes an import and another device. The
 key uses `date < today`. New tests: a second rating, a future entry,
 a lower target, and a problem that was not due.
+
+## Browser pass
+
+The pass ran on this branch with no saved ratings, on four new
+Medium problems.
+
+- Key 2 with the focus on the row 2 title link: pass. The row is
+  rated Struggled, all four rows stay in place, and the focus lands
+  on the pressed Struggled button. Before this change, the same key
+  moved that row to row 1.
+- A click on Failed in row 4: pass. All four rows stay in place.
+
+## Four questions
+
+1. Regressions. `buildToday` returns one more field, `queue`. Its
+   callers are `src/app.js` and the tests, and both change in the
+   same commit. A row that was rated today no longer moves to the
+   top of its level group. This is the intended change, and the
+   README and PRODUCT.md say so. A rating from an import or another
+   device can still add a row in the middle of the list.
+2. Security. None found. The change adds no input, no storage key,
+   and no network call. It only sorts problems that the page picked.
+3. Efficiency. None found. Each paint runs `startOrder` one more
+   time on about 110 problems and `replay` on at most 10 histories.
+4. More tests. None left. The unit tests cover a second rating, a
+   Failed rating, a future entry, a lower target, and a problem that
+   was not due. The browser pass covers the key and the focus.

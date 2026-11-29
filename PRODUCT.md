@@ -54,7 +54,8 @@ problems, to see where he is weak.
 Functions:
 
 - A list for today. It picks due problems first and new problems after, and
-  shows them from Easy to Hard.
+  shows them from Easy to Hard. A rating does not move a problem in the
+  list.
 - Three ratings: Clean, Struggled, and Failed.
 - Keys 1, 2, and 3 rate the problem that holds the focus.
 - A daily target from 1 to 10 problems.
